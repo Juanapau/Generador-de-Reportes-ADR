@@ -10393,3 +10393,386 @@
   });
 
   registrarActividadInteractiva('A.2.10', abrirActividadA210);
+
+// ============================================================================
+// A.2.11 — APLICA FORMATOS DE FECHA, MONEDA Y PORCENTAJE A LOS CAMPOS DE UN REPORTE
+// ============================================================================
+  // Individual. Caso: reporte "Préstamos aprobados" de la Cooperativa La Esperanza (datos incluidos
+  // aquí, no requiere hojas nuevas). El estudiante reconoce el tipo de dato de 9 campos y aplica el
+  // formato correcto (según las normas de la cooperativa) a los campos de fecha, moneda y porcentaje.
+  // Se apoya en "Formatos_de_Fecha_Moneda_y_Porcentaje_A211.pdf". Instrumento: Lista de cotejo.
+
+  const EC_A211 = 'EC6.2.2';
+  const TIPOS_A211 = [
+    { id:'texto', nombre:'Texto' }, { id:'numero', nombre:'Número' },
+    { id:'fecha', nombre:'Fecha' }, { id:'moneda', nombre:'Moneda' }, { id:'porcentaje', nombre:'Porcentaje' }
+  ];
+  const CAMPOS_A211 = [
+    { id:'prestamo', nombre:'No. de préstamo', tipo:'texto', raw:'PR-0101' },
+    { id:'socio', nombre:'Socio', tipo:'texto', raw:'María Rosario' },
+    { id:'aprob', nombre:'Fecha de aprobación', tipo:'fecha', raw:'2026-03-15' },
+    { id:'monto', nombre:'Monto aprobado', tipo:'moneda', raw:'185000' },
+    { id:'tasa', nombre:'Tasa de interés anual', tipo:'porcentaje', raw:'0.18' },
+    { id:'cuotas', nombre:'Cantidad de cuotas', tipo:'numero', raw:'36' },
+    { id:'cuota', nombre:'Cuota mensual', tipo:'moneda', raw:'6688.5' },
+    { id:'avance', nombre:'Avance de pago', tipo:'porcentaje', raw:'0.4167' },
+    { id:'vence', nombre:'Fecha de vencimiento', tipo:'fecha', raw:'2029-03-15' }
+  ];
+  const CAMPOS_FMT_A211 = CAMPOS_A211.filter(c => ['fecha', 'moneda', 'porcentaje'].includes(c.tipo));
+  const PRESTAMOS_A211 = [
+    { prestamo:'PR-0101', aprob:'2026-03-15', monto:'185000', tasa:'0.18', cuota:'6688.5', avance:'0.4167', vence:'2029-03-15' },
+    { prestamo:'PR-0102', aprob:'2026-07-22', monto:'92500', tasa:'0.165', cuota:'3345.25', avance:'0.125', vence:'2028-07-22' },
+    { prestamo:'PR-0103', aprob:'2026-09-30', monto:'240000', tasa:'0.145', cuota:'8240', avance:'0.05', vence:'2031-09-30' }
+  ];
+  const COLS_PREVIEW_A211 = ['prestamo', 'aprob', 'monto', 'tasa', 'cuota', 'avance', 'vence'];
+  const nomCampoA211_ = (id) => CAMPOS_A211.find(c => c.id === id).nombre;
+  const MESES_A211 = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const nf_ = (v, d) => Number(v).toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d });
+  // Formatos disponibles por tipo (el primero marcado ok:true cumple las normas de la cooperativa)
+  const FORMATOS_A211 = {
+    fecha: [
+      { id:'dmy4', ok:true, fn:(r) => { const [y, m, d] = r.split('-'); return `${d}/${m}/${y}`; } },
+      { id:'mdy4', fn:(r) => { const [y, m, d] = r.split('-'); return `${m}/${d}/${y}`; } },
+      { id:'dmy2', fn:(r) => { const [y, m, d] = r.split('-'); return `${d}/${m}/${y.slice(2)}`; } },
+      { id:'ymd', fn:(r) => r },
+      { id:'largo', fn:(r) => { const [y, m, d] = r.split('-'); return `${Number(d)} de ${MESES_A211[Number(m) - 1]} de ${y}`; } }
+    ],
+    moneda: [
+      { id:'rd2', ok:true, fn:(r) => 'RD$' + nf_(r, 2) },
+      { id:'rd0', fn:(r) => 'RD$' + nf_(r, 0) },
+      { id:'sinSim', fn:(r) => nf_(r, 2) },
+      { id:'usd', fn:(r) => '$' + nf_(r, 2) },
+      { id:'sinMiles', fn:(r) => 'RD$' + Number(r).toFixed(2) }
+    ],
+    porcentaje: [
+      { id:'p1', ok:true, fn:(r) => (Number(r) * 100).toFixed(1) + '%' },
+      { id:'p0', fn:(r) => (Number(r) * 100).toFixed(0) + '%' },
+      { id:'p2', fn:(r) => (Number(r) * 100).toFixed(2) + '%' },
+      { id:'dec', fn:(r) => String(Number(r)) },
+      { id:'sinSimb', fn:(r) => (Number(r) * 100).toFixed(1) }
+    ]
+  };
+  const PISTA_FMT_A211 = {
+    fecha: 'revisa el orden del día, el mes y el año, y cuántos dígitos tiene el año',
+    moneda: 'revisa el símbolo, el separador de miles y los decimales',
+    porcentaje: 'revisa el símbolo % y los decimales'
+  };
+
+  const CRITERIOS_BASE_A211 = [
+    { key:'participacion', nombre:'1. Participación activa', descripcion:'Participa en la actividad desde el inicio y trabaja con orden.' },
+    { key:'tFecha', nombre:'2. Reconoce los campos de fecha', descripcion:'Identifica correctamente cuáles campos del reporte son fechas.' },
+    { key:'tMoneda', nombre:'3. Reconoce los campos de moneda', descripcion:'Identifica correctamente cuáles campos del reporte son cantidades de dinero.' },
+    { key:'tPorcent', nombre:'4. Reconoce los campos de porcentaje', descripcion:'Identifica correctamente cuáles campos del reporte son porcentajes.' },
+    { key:'tSin', nombre:'5. Distingue los campos que no llevan formato', descripcion:'Reconoce los campos de texto y los números enteros, que no llevan formato de fecha, moneda ni porcentaje.' },
+    { key:'fFecha', nombre:'6. Aplica el formato de fecha', descripcion:'Aplica a las fechas el formato que piden las normas de presentación.' },
+    { key:'fMoneda', nombre:'7. Aplica el formato de moneda', descripcion:'Aplica a los montos el formato que piden las normas de presentación.' },
+    { key:'fPorcent', nombre:'8. Aplica el formato de porcentaje', descripcion:'Aplica a los porcentajes el formato que piden las normas de presentación.' },
+    { key:'verif', nombre:'9. Verificación del uso de formatos', descripcion:'Explica correctamente para qué sirve dar formato a los datos de un reporte.' },
+    { key:'tiempo', nombre:'10. Cumplimiento del tiempo', descripcion:'Completa la actividad dentro del tiempo estimado.' }
+  ];
+
+  let tiposA211 = {}, fmtA211 = {}, okA211 = {}, fallosA211 = {}, pasoA211 = 0;
+  let tiposOkA211 = false, fmtOkA211 = false, verifOkA211 = false, respVerifA211 = {}, opcionesVerifA211 = null, ordenFmtA211 = {};
+  let ultimoResultadoA211 = null, puntajeMaxA211 = 0, tiempoEstimadoA211 = 10, inicioTiempoA211 = null, timerIntervalA211 = null;
+
+  function reiniciarEstadoA211_(){
+    tiposA211 = {}; fmtA211 = {}; okA211 = {};
+    fallosA211 = { tFecha:0, tMoneda:0, tPorcent:0, tSin:0, fFecha:0, fMoneda:0, fPorcent:0, verif:0 };
+    pasoA211 = 0; tiposOkA211 = false; fmtOkA211 = false; verifOkA211 = false; respVerifA211 = {};
+    ordenFmtA211 = {};
+    CAMPOS_FMT_A211.forEach(c => { ordenFmtA211[c.id] = barajar(FORMATOS_A211[c.tipo].map(f => f.id)); });
+    opcionesVerifA211 = {
+      q1: barajar([
+        { id:'a', texto:'Se ve de qué moneda es y se lee con facilidad gracias a los separadores de miles y a los decimales' },
+        { id:'b', texto:'Así el valor guardado en la base de datos se vuelve más grande' },
+        { id:'c', texto:'Porque el programa generador no permite mostrar números sin símbolo' },
+        { id:'d', texto:'Para que el reporte ocupe menos espacio en la hoja' }
+      ]),
+      q2: barajar([
+        { id:'a', texto:'El valor se guarda como decimal, pero el reporte lo muestra como porcentaje para que el lector lo entienda mejor' },
+        { id:'b', texto:'Porque el valor guardado está equivocado y hay que corregirlo' },
+        { id:'c', texto:'Porque la base de datos no puede guardar el símbolo %' },
+        { id:'d', texto:'Porque los porcentajes solo se pueden mostrar con decimales' }
+      ]),
+      q3: barajar([
+        { id:'a', texto:'No cambia: el formato solo modifica cómo se ve el dato en el reporte' },
+        { id:'b', texto:'Cambia: el dato guardado queda con el nuevo formato' },
+        { id:'c', texto:'Se borra y hay que volver a escribirlo' },
+        { id:'d', texto:'Cambia solo si el reporte se imprime' }
+      ])
+    };
+  }
+  const formatoDeA211_ = (campoId) => { const c = CAMPOS_A211.find(x => x.id === campoId); return FORMATOS_A211[c.tipo].find(f => f.id === fmtA211[campoId]); };
+  const valorMostrarA211_ = (campoId, raw) => { const f = fmtA211[campoId] ? formatoDeA211_(campoId) : null; return f ? f.fn(raw) : raw; };
+  const limiteA211_ = () => !tiposOkA211 ? 0 : (!fmtOkA211 ? 1 : 2);
+
+  // ---------- Apertura ----------
+  async function abrirActividadA211(puntajeMaximo, tiempoEstimado, enunciado){
+    puntajeMaxA211 = puntajeMaximo;
+    tiempoEstimadoA211 = tiempoEstimado || 10;
+    document.getElementById('enunciadoActivoA211').innerHTML = limpiarColoresCasiBlancos(enunciado) || '';
+    document.getElementById('panelMisActividades').classList.add('hidden');
+    document.getElementById('panelActividadA211').classList.remove('hidden');
+    try{
+      const data = await apiGet({ action:'listarCalificaciones', usuario: currentUser.usuario });
+      const previa = data.success ? data.calificaciones.find(c => c.codigo === 'A.2.11') : null;
+      if(previa){
+        document.getElementById('vistaInstrumentoA211').classList.add('hidden');
+        document.getElementById('vistaEjercicioA211').classList.add('hidden');
+        document.getElementById('vistaResultadoA211').classList.remove('hidden');
+        renderListaCotejo('rubricaResultadoA211', previa.criterios, previa.puntajeMaximo, previa.nota);
+        if(previa.detalle && previa.detalle.length) renderDesgloseColoreado('resultadoDesgloseA211', previa.detalle);
+        ultimoResultadoA211 = { criterios: previa.criterios, nota: previa.nota, puntajeMaximo: previa.puntajeMaximo, detalle: previa.detalle };
+        document.getElementById('avisoYaCompletadaA211').classList.remove('hidden');
+        return;
+      }
+    }catch(err){ /* si falla la verificación, se permite continuar */ }
+    document.getElementById('avisoYaCompletadaA211').classList.add('hidden');
+    document.getElementById('vistaInstrumentoA211').classList.remove('hidden');
+    document.getElementById('vistaEjercicioA211').classList.add('hidden');
+    document.getElementById('vistaResultadoA211').classList.add('hidden');
+    document.getElementById('tiempoEstimadoAvisoA211').innerHTML =
+      `<i class="fa-solid fa-hourglass-half"></i> Tendrás aproximadamente <b>${tiempoEstimadoA211} minutos</b> para completar esta actividad una vez que la inicies.`;
+    cargarRecursosActividad('A.2.11', 'recursosEstudianteA211');
+    renderListaCotejo('instrumentoPrevioA211', CRITERIOS_BASE_A211.map(c => ({ nombre:c.nombre, descripcion:c.descripcion, nivel:null })), puntajeMaxA211, null);
+  }
+  document.getElementById('btnBackFromActividadA211').addEventListener('click', () => {
+    clearInterval(timerIntervalA211);
+    document.getElementById('panelActividadA211').classList.add('hidden');
+    document.getElementById('panelMisActividades').classList.remove('hidden');
+  });
+  document.getElementById('btnComenzarA211').addEventListener('click', () => {
+    reiniciarEstadoA211_();
+    document.getElementById('vistaInstrumentoA211').classList.add('hidden');
+    document.getElementById('vistaEjercicioA211').classList.remove('hidden');
+    document.getElementById('seccionFinalA211').classList.add('hidden');
+    pintarPasoA211_();
+    inicioTiempoA211 = Date.now();
+    clearInterval(timerIntervalA211);
+    timerIntervalA211 = setInterval(() => {
+      const seg = Math.floor((Date.now() - inicioTiempoA211) / 1000);
+      const mm = String(Math.floor(seg/60)).padStart(2,'0'), ss = String(seg%60).padStart(2,'0');
+      document.getElementById('timerA211').innerHTML = `<i class="fa-solid fa-stopwatch"></i> ${mm}:${ss} <span style="opacity:.7; font-weight:400;">(tienes ${tiempoEstimadoA211} min aprox.)</span>`;
+    }, 1000);
+  });
+
+  // ---------- Estructura ----------
+  const ETAPAS_A211 = ['Tipo de dato', 'Aplicar formato', 'Verificar'];
+  function irAPasoA211_(n){ if(n < 0 || n > limiteA211_()) return; pasoA211 = n; pintarPasoA211_(); }
+  function stepperA211_(){
+    const limite = limiteA211_(), hecho = [tiposOkA211, fmtOkA211, verifOkA211];
+    return `<div class="stepper-a25" id="stepperA211">${ETAPAS_A211.map((e, i) => `
+      <button type="button" class="paso-a25 ${i === pasoA211 ? 'activo' : ''} ${hecho[i] ? 'hecho' : ''} ${i > limite ? 'bloqueado' : ''}" data-paso="${i}" ${i > limite ? 'disabled' : ''}>
+        <span class="num">${hecho[i] && i !== pasoA211 ? '<i class="fa-solid fa-check"></i>' : i + 1}</span><span class="txt">${e}</span></button>`).join('')}</div>`;
+  }
+  function conectarStepperA211_(){ document.querySelectorAll('#stepperA211 .paso-a25').forEach(b => b.addEventListener('click', () => irAPasoA211_(Number(b.dataset.paso)))); }
+  function refrescarStepperA211_(){
+    const st = document.getElementById('stepperA211'); if(!st) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = stepperA211_(); st.replaceWith(tmp.firstElementChild); conectarStepperA211_();
+  }
+  function pintarPasoA211_(){
+    document.getElementById('disenadorReporteA211').innerHTML = stepperA211_() + '<div id="cuerpoPasoA211"></div>';
+    document.getElementById('seccionFinalA211').classList.add('hidden');
+    conectarStepperA211_();
+    if(pasoA211 === 0) pintarTiposA211_();
+    else if(pasoA211 === 1) pintarFormatosA211_();
+    else pintarVerifA211_();
+  }
+  const cajaErrA211_ = (m) => `<div class="advertencia-sitio-falso" style="max-width:100%; margin:8px 0;"><i class="fa-solid fa-triangle-exclamation"></i><div>${m}</div></div>`;
+  const cajaOkA211_ = (m) => `<div class="exito-a25"><i class="fa-solid fa-circle-check"></i><div>${m}</div></div>`;
+
+  // ---------- Reporte (vista) ----------
+  function reporteHtmlA211_(){
+    const celdas = (p) => COLS_PREVIEW_A211.map(id => `<td>${escA29_(valorMostrarA211_(id, p[id]))}</td>`).join('');
+    return `<div class="scroll-a210"><table class="tabla-fmt-a211">
+      <thead><tr>${COLS_PREVIEW_A211.map(id => `<th>${nomCampoA211_(id)}</th>`).join('')}</tr></thead>
+      <tbody>${PRESTAMOS_A211.map(p => `<tr>${celdas(p)}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function repintarReporteA211_(){ const c = document.getElementById('reporteA211'); if(c) c.innerHTML = reporteHtmlA211_(); }
+
+  // ---------- Paso 1: tipo de dato ----------
+  function pintarTiposA211_(){
+    document.getElementById('cuerpoPasoA211').innerHTML = `
+      <div class="empty-note" style="margin-top:0;"><i class="fa-solid fa-magnifying-glass"></i> Así está guardado un préstamo en la base de datos de la Cooperativa La Esperanza. Indica de <b>qué tipo de dato</b> es cada campo según lo que representa.</div>
+      <div class="caja-diseno-a21">
+        <div class="caja-diseno-titulo"><i class="fa-solid fa-database"></i> Registro del préstamo PR-0101</div>
+        <div class="tabla-alin-a210">
+          <div class="cab-a210"><span>Campo</span><span>Valor guardado</span><span>Tipo de dato</span></div>
+          ${CAMPOS_A211.map(c => `<div class="fila-alin-a210"><b>${c.nombre}</b><code class="raw-a211">${escA29_(c.raw)}</code>
+            <select class="input-generico sel-tipo-a211" data-campo="${c.id}" ${tiposOkA211 ? 'disabled' : ''}><option value="">Elige...</option>
+            ${TIPOS_A211.map(t => `<option value="${t.id}" ${tiposA211[c.id] === t.id ? 'selected' : ''}>${t.nombre}</option>`).join('')}</select></div>`).join('')}
+        </div>
+      </div>
+      <div id="feedbackA211"></div>
+      <div class="nav-pasos" style="margin-top:14px;">
+        ${tiposOkA211 ? '' : '<button type="button" class="btn btn-primary" id="btnConfirmarA211" style="width:auto; padding:11px 22px;"><i class="fa-solid fa-check"></i> Confirmar tipos</button>'}
+        <button type="button" class="btn-nav-paso btn-nav-paso-primario ${tiposOkA211 ? '' : 'hidden'}" id="btnSigA211">Ir a aplicar formato <i class="fa-solid fa-arrow-right"></i></button>
+      </div>`;
+    document.querySelectorAll('.sel-tipo-a211').forEach(s => s.addEventListener('change', () => { tiposA211[s.dataset.campo] = s.value; }));
+    const b = document.getElementById('btnConfirmarA211'); if(b) b.addEventListener('click', confirmarTiposA211_);
+    document.getElementById('btnSigA211').addEventListener('click', () => irAPasoA211_(1));
+  }
+  function confirmarTiposA211_(){
+    const fb = document.getElementById('feedbackA211');
+    if(CAMPOS_A211.some(c => !tiposA211[c.id])){ fb.innerHTML = cajaErrA211_('Indica el tipo de dato de los 9 campos antes de confirmar.'); return; }
+    const catDe = (c) => c.tipo === 'fecha' ? 'tFecha' : (c.tipo === 'moneda' ? 'tMoneda' : (c.tipo === 'porcentaje' ? 'tPorcent' : 'tSin'));
+    const malos = CAMPOS_A211.filter(c => tiposA211[c.id] !== c.tipo);
+    const catsMalas = new Set(malos.map(catDe));
+    ['tFecha', 'tMoneda', 'tPorcent', 'tSin'].forEach(k => {
+      if(catsMalas.has(k)){ if(!okA211['_hecho_' + k]) fallosA211[k]++; }
+      else okA211['_hecho_' + k] = true;
+    });
+    if(malos.length){
+      fb.innerHTML = cajaErrA211_(malos.map(c => `El tipo elegido para <b>${c.nombre}</b> no corresponde a lo que representa ese dato.`).join('<br>') + '<br>Pregúntate: ¿es un nombre o un código, una cantidad que se cuenta, un momento en el tiempo, dinero, o una parte de un todo?');
+      return;
+    }
+    tiposOkA211 = true;
+    fb.innerHTML = cajaOkA211_('<b>¡Tipos correctos!</b> Ahora aplica el formato que corresponde a las fechas, el dinero y los porcentajes.');
+    document.querySelectorAll('.sel-tipo-a211').forEach(s => { s.disabled = true; });
+    const bc = document.getElementById('btnConfirmarA211'); if(bc) bc.remove();
+    document.getElementById('btnSigA211').classList.remove('hidden');
+    refrescarStepperA211_();
+  }
+
+  // ---------- Paso 2: formatos ----------
+  function pintarFormatosA211_(){
+    document.getElementById('cuerpoPasoA211').innerHTML = `
+      <div class="nav-pasos" style="margin:0 0 12px;"><button type="button" class="btn-nav-paso" id="btnAntA211"><i class="fa-solid fa-arrow-left"></i> Volver a los tipos</button></div>
+      <div class="caso-a110-card" style="max-width:100%; margin:0 0 12px;">
+        <div class="caja-diseno-titulo"><i class="fa-solid fa-book-open"></i> Normas de presentación de la Cooperativa La Esperanza</div>
+        <div class="tabla-scroll-a29"><table class="tabla-manual-a29"><thead><tr><th>Tipo de dato</th><th>Norma</th></tr></thead><tbody>
+          <tr><td><b>Fecha</b></td><td>Día / mes / año, con el año de 4 dígitos</td></tr>
+          <tr><td><b>Moneda</b></td><td>Símbolo RD$, separador de miles y 2 decimales</td></tr>
+          <tr><td><b>Porcentaje</b></td><td>Símbolo % y 1 decimal</td></tr>
+          <tr><td><b>Texto y números enteros</b></td><td>Sin símbolos ni decimales (no llevan formato especial)</td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="empty-note" style="margin-top:0;"><i class="fa-solid fa-wand-magic-sparkles"></i> Elige, para cada campo, la forma de mostrarlo que cumple <b>todo</b> lo que pide la norma. El reporte cambia al instante.</div>
+      <div id="reporteA211" class="reporte-a210"></div>
+      <div class="caja-diseno-a21" style="margin-top:14px;">
+        <div class="caja-diseno-titulo"><i class="fa-solid fa-wand-magic-sparkles"></i> Formato de cada campo</div>
+        <div class="tabla-alin-a210">
+          <div class="cab-a210"><span>Campo</span><span>Valor guardado</span><span>Formato en el reporte</span></div>
+          ${CAMPOS_FMT_A211.map(c => `<div class="fila-alin-a210"><b>${c.nombre}</b><code class="raw-a211">${escA29_(c.raw)}</code>
+            <select class="input-generico sel-fmt-a211" data-campo="${c.id}" ${fmtOkA211 ? 'disabled' : ''}><option value="">Elige un formato...</option>
+            ${ordenFmtA211[c.id].map(fid => { const f = FORMATOS_A211[c.tipo].find(x => x.id === fid); return `<option value="${fid}" ${fmtA211[c.id] === fid ? 'selected' : ''}>${escA29_(f.fn(c.raw))}</option>`; }).join('')}</select></div>`).join('')}
+        </div>
+      </div>
+      <div id="feedbackA211"></div>
+      <div class="nav-pasos" style="margin-top:14px;">
+        ${fmtOkA211 ? '' : '<button type="button" class="btn btn-primary" id="btnConfirmarA211" style="width:auto; padding:11px 22px;"><i class="fa-solid fa-check"></i> Confirmar formatos</button>'}
+        <button type="button" class="btn-nav-paso btn-nav-paso-primario ${fmtOkA211 ? '' : 'hidden'}" id="btnSigA211">Ir a verificar <i class="fa-solid fa-arrow-right"></i></button>
+      </div>`;
+    repintarReporteA211_();
+    document.getElementById('btnAntA211').addEventListener('click', () => irAPasoA211_(0));
+    document.querySelectorAll('.sel-fmt-a211').forEach(s => s.addEventListener('change', () => { fmtA211[s.dataset.campo] = s.value; repintarReporteA211_(); }));
+    const b = document.getElementById('btnConfirmarA211'); if(b) b.addEventListener('click', confirmarFormatosA211_);
+    document.getElementById('btnSigA211').addEventListener('click', () => irAPasoA211_(2));
+  }
+  function confirmarFormatosA211_(){
+    const fb = document.getElementById('feedbackA211');
+    if(CAMPOS_FMT_A211.some(c => !fmtA211[c.id])){ fb.innerHTML = cajaErrA211_('Elige el formato de los 6 campos antes de confirmar.'); return; }
+    const malos = CAMPOS_FMT_A211.filter(c => !formatoDeA211_(c.id).ok);
+    const catDe = (c) => c.tipo === 'fecha' ? 'fFecha' : (c.tipo === 'moneda' ? 'fMoneda' : 'fPorcent');
+    const catsMalas = new Set(malos.map(catDe));
+    ['fFecha', 'fMoneda', 'fPorcent'].forEach(k => {
+      if(catsMalas.has(k)){ if(!okA211['_hecho_' + k]) fallosA211[k]++; }
+      else okA211['_hecho_' + k] = true;
+    });
+    if(malos.length){
+      fb.innerHTML = cajaErrA211_(malos.map(c => `<b>${c.nombre}</b> no cumple la norma de la cooperativa: ${PISTA_FMT_A211[c.tipo]}.`).join('<br>'));
+      return;
+    }
+    fmtOkA211 = true;
+    fb.innerHTML = cajaOkA211_('<b>¡Formatos correctos!</b> El reporte cumple las normas de presentación. Pasa a verificar.');
+    document.querySelectorAll('.sel-fmt-a211').forEach(s => { s.disabled = true; });
+    const bc = document.getElementById('btnConfirmarA211'); if(bc) bc.remove();
+    document.getElementById('btnSigA211').classList.remove('hidden');
+    refrescarStepperA211_();
+  }
+
+  // ---------- Paso 3: verificar ----------
+  const PREGUNTAS_VERIF_A211 = () => [
+    { id:'q1', texto:'¿Qué ventaja tiene mostrar un monto como RD$185,000.00 en lugar de 185000?', opciones:opcionesVerifA211.q1, correcta:'a' },
+    { id:'q2', texto:'La tasa se guarda como 0.18 y el reporte muestra 18.0%. ¿Por qué?', opciones:opcionesVerifA211.q2, correcta:'a' },
+    { id:'q3', texto:'¿Qué pasa con el valor guardado en la base de datos cuando se le aplica un formato en el reporte?', opciones:opcionesVerifA211.q3, correcta:'a' }
+  ];
+  function pintarVerifA211_(){
+    const preg = PREGUNTAS_VERIF_A211();
+    document.getElementById('cuerpoPasoA211').innerHTML = `
+      <div class="nav-pasos" style="margin:0 0 12px;"><button type="button" class="btn-nav-paso" id="btnAntA211"><i class="fa-solid fa-arrow-left"></i> Volver a los formatos</button></div>
+      <div class="empty-note" style="margin-top:0;"><i class="fa-solid fa-eye"></i> <b>Este es tu reporte terminado.</b> Obsérvalo y responde para qué sirve dar formato a los datos.</div>
+      <div id="reporteA211" class="reporte-a210"></div>
+      <div class="section-heading" style="font-size:18px; margin-top:18px;">Verifica lo que aprendiste</div>
+      <div class="caso-a110-card" style="max-width:100%; margin-bottom:16px;">
+        ${preg.map(q => `<div class="afirmacion-a24" style="align-items:flex-start;"><span><b>${q.texto}</b></span>
+          <select class="input-generico sel-verif-a211" data-q="${q.id}" style="max-width:100%;" ${verifOkA211 ? 'disabled' : ''}><option value="">Selecciona...</option>
+          ${q.opciones.map(o => `<option value="${o.id}" ${respVerifA211[q.id] === o.id ? 'selected' : ''}>${o.texto}</option>`).join('')}</select></div>`).join('')}
+        <div id="fbVerifA211"></div>
+      </div>
+      ${verifOkA211 ? cajaOkA211_('<b>¡Verificación correcta!</b> Ya puedes finalizar la actividad.') : '<button type="button" class="btn btn-primary" id="btnConfVerifA211" style="width:auto; padding:12px 28px;"><i class="fa-solid fa-check"></i> Confirmar</button>'}`;
+    repintarReporteA211_();
+    document.getElementById('btnAntA211').addEventListener('click', () => irAPasoA211_(1));
+    document.querySelectorAll('.sel-verif-a211').forEach(s => s.addEventListener('change', () => { respVerifA211[s.dataset.q] = s.value; }));
+    const b = document.getElementById('btnConfVerifA211');
+    if(b) b.addEventListener('click', () => {
+      const fb = document.getElementById('fbVerifA211');
+      if(preg.some(q => !respVerifA211[q.id])){ fb.innerHTML = cajaErrA211_('Responde las 3 preguntas antes de confirmar.'); return; }
+      const malas = preg.filter(q => respVerifA211[q.id] !== q.correcta);
+      if(!malas.length){ verifOkA211 = true; pintarVerifA211_(); refrescarStepperA211_(); return; }
+      fallosA211.verif++;
+      fb.innerHTML = cajaErrA211_(`${malas.length} respuesta(s) no son correctas. Mira de nuevo el reporte y piensa qué cambia y qué no cuando se da formato: revisa <b>${malas.map(q => '"' + q.texto + '"').join(', ')}</b>.`);
+    });
+    document.getElementById('seccionFinalA211').classList.toggle('hidden', !verifOkA211);
+  }
+
+  // ---------- Finalizar ----------
+  document.getElementById('btnFinalizarA211').addEventListener('click', async () => {
+    clearInterval(timerIntervalA211);
+    const minutos = (Date.now() - inicioTiempoA211) / 60000;
+    const cumple = (f) => f <= 1 ? 'cumple' : 'no_cumple';   // lista de cotejo: cumple con a lo sumo un reintento
+    const C = CRITERIOS_BASE_A211;
+    const crit = (i, n) => ({ nombre:C[i].nombre, descripcion:C[i].descripcion, nivel:n });
+    const criterios = [
+      crit(0, 'cumple'), crit(1, cumple(fallosA211.tFecha)), crit(2, cumple(fallosA211.tMoneda)), crit(3, cumple(fallosA211.tPorcent)), crit(4, cumple(fallosA211.tSin)),
+      crit(5, cumple(fallosA211.fFecha)), crit(6, cumple(fallosA211.fMoneda)), crit(7, cumple(fallosA211.fPorcent)), crit(8, cumple(fallosA211.verif)),
+      crit(9, minutos <= tiempoEstimadoA211 * 1.5 ? 'cumple' : 'no_cumple')
+    ];
+    const peso = puntajeMaxA211 / criterios.length, pn = { cumple:1, no_cumple:0 };
+    let nota = 0; criterios.forEach(c => { nota += peso * pn[c.nivel]; });
+    nota = Math.round(nota * 100) / 100;
+
+    document.getElementById('vistaEjercicioA211').classList.add('hidden');
+    document.getElementById('vistaResultadoA211').classList.remove('hidden');
+    document.getElementById('avisoYaCompletadaA211').classList.add('hidden');
+    renderListaCotejo('rubricaResultadoA211', criterios, puntajeMaxA211, nota);
+    ultimoResultadoA211 = { criterios, nota, puntajeMaximo: puntajeMaxA211 };
+    const prop = puntajeMaxA211 > 0 ? nota / puntajeMaxA211 : 0;
+    mostrarLogro(prop >= 0.8 ? '¡Excelente trabajo! Actividad completada' : 'Actividad completada', prop >= 0.8 ? 'fa-trophy' : 'fa-circle-check');
+    if(prop >= 0.8) dispararConfeti();
+
+    const it = (pregunta, tuRespuesta, correcta) => ({ pregunta, tuRespuesta, correcta });
+    const nomTipo = (id) => (TIPOS_A211.find(t => t.id === id) || {}).nombre || '—';
+    const preg = PREGUNTAS_VERIF_A211();
+    const detalle = [
+      { titulo:'Tipo de dato de cada campo', items: CAMPOS_A211.map(c => it(c.nombre, nomTipo(tiposA211[c.id]), tiposA211[c.id] === c.tipo)) },
+      { titulo:'Formato aplicado según las normas', items: CAMPOS_FMT_A211.map(c => it(c.nombre, formatoDeA211_(c.id).fn(c.raw), !!formatoDeA211_(c.id).ok)) },
+      { titulo:'Verificación', items: preg.map(q => it(q.texto, (q.opciones.find(o => o.id === respVerifA211[q.id]) || {}).texto || 'Sin responder', respVerifA211[q.id] === q.correcta)) }
+    ];
+    ultimoResultadoA211.detalle = detalle;
+    renderDesgloseColoreado('resultadoDesgloseA211', detalle);
+    try{
+      await apiPost({ action:'guardarCalificacion', usuario: currentUser.usuario, codigo:'A.2.11', ra:'RA2', ec: EC_A211, nota, puntajeMaximo: puntajeMaxA211, criterios, detalle });
+    }catch(err){ console.error('No se pudo guardar la calificación', err); }
+  });
+  document.getElementById('btnDescargarPdfA211').addEventListener('click', () => {
+    if(!ultimoResultadoA211) return;
+    generarPdfResultado('A.2.11', ultimoResultadoA211.criterios, ultimoResultadoA211.nota, ultimoResultadoA211.puntajeMaximo, EC_A211, 'RA2', ultimoResultadoA211.detalle);
+  });
+  document.getElementById('btnVolverMisActA211').addEventListener('click', () => {
+    document.getElementById('panelActividadA211').classList.add('hidden');
+    document.getElementById('panelMisActividades').classList.remove('hidden');
+    cargarMisActividades();
+  });
+
+  registrarActividadInteractiva('A.2.11', abrirActividadA211);
