@@ -1848,3 +1848,9 @@ body.light .tabla-manual-a29 th{background:#eef2fb;}
 .tabla-alin-a210{display:grid;gap:6px;}
 .cab-a210,.fila-alin-a210{display:grid;grid-template-columns:110px 1fr 1fr;gap:10px;align-items:center;}
 .cab-a210{font-size:12px;font-weight:800;opacity:.75;}
+
+/* ===== A.2.11 — formatos de fecha, moneda y porcentaje ===== */
+.tabla-fmt-a211{width:100%;border-collapse:collapse;background:#fff;color:#111;font-size:12.5px;border:1px solid #9fb0cc;}
+.tabla-fmt-a211 th{background:#dbe7f7;padding:6px 8px;text-align:left;border-bottom:2px solid #12294a;white-space:nowrap;}
+.tabla-fmt-a211 td{padding:5px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+.raw-a211{font-family:Consolas,monospace;font-size:12.5px;padding:3px 7px;border-radius:5px;background:rgba(127,127,127,.18);}
