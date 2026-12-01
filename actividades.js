@@ -10776,3 +10776,386 @@
   });
 
   registrarActividadInteractiva('A.2.11', abrirActividadA211);
+
+// ============================================================================
+// A.2.12 — COMPARA UN REPORTE SIN FORMATO Y OTRO FORMATEADO (EN PARES)
+// ============================================================================
+  // En pares. Caso: reporte "Ventas de la semana" de la Farmacia Salud Total en dos versiones con
+  // los mismos datos (A sin formato, B formateada). Los estudiantes detectan las diferencias reales,
+  // relacionan cada elemento de formato con su impacto y explican el efecto en la legibilidad y en la
+  // presentación profesional. Se apoya en "Comparar_Reportes_Con_y_Sin_Formato_A212.pdf".
+  // Instrumento: Rúbrica descriptiva.
+
+  const EC_A212 = 'EC6.2.2';
+  const VENTAS_A212 = [
+    { cod:'MED-101', prod:'Acetaminofén 500 mg', fecha:'2026-11-23', cant:120, precio:85.5 },
+    { cod:'MED-114', prod:'Ibuprofeno 400 mg', fecha:'2026-11-23', cant:80, precio:120 },
+    { cod:'MED-120', prod:'Amoxicilina 500 mg', fecha:'2026-11-24', cant:45, precio:310.75 },
+    { cod:'MED-132', prod:'Jarabe para la tos', fecha:'2026-11-25', cant:60, precio:245 },
+    { cod:'MED-145', prod:'Vitamina C 1 g', fecha:'2026-11-26', cant:150, precio:65.25 },
+    { cod:'MED-150', prod:'Alcohol isopropílico', fecha:'2026-11-27', cant:200, precio:48 }
+  ];
+  const TOTAL_A212 = VENTAS_A212.reduce((s, v) => s + v.cant * v.precio, 0);
+  const monA212_ = (n) => 'RD$' + n.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
+  const fechaA212_ = (s) => { const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+
+  // Afirmaciones sobre las diferencias (real = existe de verdad entre A y B)
+  const DIFS_A212 = [
+    { id:'d1', texto:'El título del reporte tiene otra fuente, otro tamaño y otro color.', real:true },
+    { id:'d2', texto:'Los títulos de las columnas están resaltados con fondo de color y negrita.', real:true },
+    { id:'d3', texto:'Las cantidades y los montos están alineados a la derecha.', real:true },
+    { id:'d4', texto:'Los precios y totales llevan el símbolo RD$, separador de miles y 2 decimales.', real:true },
+    { id:'d5', texto:'Las fechas se muestran con el formato día/mes/año.', real:true },
+    { id:'d6', texto:'Las columnas tienen anchos distintos, ajustados a lo que contienen.', real:true },
+    { id:'d7', texto:'Hay líneas finas que separan una fila de otra.', real:true },
+    { id:'d8', texto:'Los productos vendidos son distintos en cada versión.', real:false },
+    { id:'d9', texto:'La versión B tiene más filas que la versión A.', real:false },
+    { id:'d10', texto:'El total de ventas es una cantidad diferente en cada versión.', real:false },
+    { id:'d11', texto:'La versión B incluye una columna adicional que la A no tiene.', real:false }
+  ];
+  // Elementos de formato y su impacto (cada impacto corresponde a un solo elemento)
+  const ELEMS_A212 = [
+    { id:'titulo', nombre:'Título con fuente, tamaño y color propios', grupo:'iPres', impacto:'Da una imagen cuidada y reconocible, que se ve profesional' },
+    { id:'encab', nombre:'Títulos de columna resaltados', grupo:'iPres', impacto:'Orienta al lector: separa los títulos de los datos y dice qué contiene cada columna' },
+    { id:'alin', nombre:'Cantidades y montos alineados a la derecha', grupo:'iCifras', impacto:'Permite comparar las cifras de un vistazo, porque unidades, decenas y centenas quedan en columna' },
+    { id:'moneda', nombre:'Montos con RD$, miles y 2 decimales', grupo:'iCifras', impacto:'Aclara que la cifra es dinero y se lee con más facilidad' },
+    { id:'fecha', nombre:'Fechas en formato día/mes/año', grupo:'iFechaAncho', impacto:'Evita confundir el día con el mes y se entiende al instante' },
+    { id:'ancho', nombre:'Anchos de columna ajustados', grupo:'iFechaAncho', impacto:'Evita datos cortados o espacio vacío de sobra, y el reporte se ve ordenado' }
+  ];
+  const CRITERIOS_BASE_A212 = [
+    { key:'participacion', nombre:'1. Participación y trabajo en pareja', niveles:{ excelente:'Participa activamente y comenta cada paso en voz alta con su pareja.', bueno:'Participa la mayor parte del tiempo.', proceso:'Participa de forma limitada o intermitente.', insuficiente:'No participa en la actividad.' } },
+    { key:'difReales', nombre:'2. Detección de las diferencias reales', niveles:{ excelente:'Identifica todas las diferencias reales entre las dos versiones a la primera.', bueno:'Las identifica con un reintento.', proceso:'Las identifica tras dos reintentos.', insuficiente:'No logra identificar las diferencias reales.' } },
+    { key:'difFalsas', nombre:'3. Descarte de falsas diferencias', niveles:{ excelente:'Distingue a la primera lo que cambió de lo que sigue igual (los datos).', bueno:'Lo distingue con un reintento.', proceso:'Lo distingue tras dos reintentos.', insuficiente:'No distingue entre el formato y los datos.' } },
+    { key:'iPres', nombre:'4. Impacto del título y de los encabezados', niveles:{ excelente:'Relaciona a la primera el título y los encabezados con su impacto en la presentación.', bueno:'Los relaciona con un reintento.', proceso:'Los relaciona tras dos reintentos.', insuficiente:'No logra relacionarlos con su impacto.' } },
+    { key:'iCifras', nombre:'5. Impacto de la alineación y del formato de moneda', niveles:{ excelente:'Relaciona a la primera la alineación y la moneda con la lectura de las cifras.', bueno:'Las relaciona con un reintento.', proceso:'Las relaciona tras dos reintentos.', insuficiente:'No logra relacionarlas con su impacto.' } },
+    { key:'iFechaAncho', nombre:'6. Impacto del formato de fecha y del ancho de columnas', niveles:{ excelente:'Relaciona a la primera la fecha y el ancho de columnas con su impacto.', bueno:'Los relaciona con un reintento.', proceso:'Los relaciona tras dos reintentos.', insuficiente:'No logra relacionarlos con su impacto.' } },
+    { key:'leg', nombre:'7. Explicación del impacto en la legibilidad', niveles:{ excelente:'Explica con claridad y con ejemplos cómo el formato mejora la lectura.', bueno:'Lo explica con un reintento o de forma general.', proceso:'Ofrece una explicación breve o poco clara.', insuficiente:'No logra explicar el impacto en la legibilidad.' } },
+    { key:'prof', nombre:'8. Explicación del impacto en la presentación profesional', niveles:{ excelente:'Explica con claridad por qué el formato da una imagen profesional.', bueno:'Lo explica con un reintento o de forma general.', proceso:'Ofrece una explicación breve o poco clara.', insuficiente:'No logra explicar el impacto en la presentación profesional.' } },
+    { key:'tiempo', nombre:'9. Cumplimiento del tiempo', niveles:{ excelente:'Completa la actividad dentro del tiempo estimado.', bueno:'Completa la actividad con un ligero retraso.', proceso:'Completa la actividad con un retraso considerable.', insuficiente:'Excede ampliamente el tiempo estimado.' } },
+    { key:'prolijidad', nombre:'10. Orden y prolijidad', niveles:{ excelente:'Desarrolla la actividad de forma ordenada y completa.', bueno:'Desarrolla la actividad con pequeños desórdenes.', proceso:'Desarrolla la actividad de forma desordenada.', insuficiente:'La actividad queda incompleta o sin orden.' } }
+  ];
+
+  let parejaA212 = '', difSelA212 = {}, impSelA212 = {}, okA212 = {}, fallosA212 = {}, pasoA212 = 0;
+  let obsOkA212 = false, difOkA212 = false, impOkA212 = false, concOkA212 = false, concA212 = { texto:'', oral:false }, opcionesImpA212 = [];
+  let ultimoResultadoA212 = null, puntajeMaxA212 = 0, tiempoEstimadoA212 = 12, inicioTiempoA212 = null, timerIntervalA212 = null, ordenDifsA212 = [];
+
+  function reiniciarEstadoA212_(){
+    parejaA212 = ''; difSelA212 = {}; impSelA212 = {}; okA212 = {};
+    fallosA212 = { difReales:0, difFalsas:0, iPres:0, iCifras:0, iFechaAncho:0, leg:0, prof:0 };
+    pasoA212 = 0; obsOkA212 = false; difOkA212 = false; impOkA212 = false; concOkA212 = false; concA212 = { texto:'', oral:false };
+    ordenDifsA212 = barajar(DIFS_A212.map(d => d.id));
+    opcionesImpA212 = barajar(ELEMS_A212.map(e => e.impacto));
+  }
+  const limiteA212_ = () => !obsOkA212 ? 0 : (!difOkA212 ? 1 : (!impOkA212 ? 2 : 3));
+
+  // ---------- Apertura ----------
+  async function abrirActividadA212(puntajeMaximo, tiempoEstimado, enunciado){
+    puntajeMaxA212 = puntajeMaximo;
+    tiempoEstimadoA212 = tiempoEstimado || 12;
+    document.getElementById('enunciadoActivoA212').innerHTML = limpiarColoresCasiBlancos(enunciado) || '';
+    document.getElementById('panelMisActividades').classList.add('hidden');
+    document.getElementById('panelActividadA212').classList.remove('hidden');
+    try{
+      const data = await apiGet({ action:'listarCalificaciones', usuario: currentUser.usuario });
+      const previa = data.success ? data.calificaciones.find(c => c.codigo === 'A.2.12') : null;
+      if(previa){
+        document.getElementById('vistaInstrumentoA212').classList.add('hidden');
+        document.getElementById('vistaEjercicioA212').classList.add('hidden');
+        document.getElementById('vistaResultadoA212').classList.remove('hidden');
+        renderRubricaDescriptiva('rubricaResultadoA212', previa.criterios, previa.puntajeMaximo, previa.nota);
+        if(previa.detalle && previa.detalle.length) renderDesgloseColoreado('resultadoDesgloseA212', previa.detalle);
+        ultimoResultadoA212 = { criterios: previa.criterios, nota: previa.nota, puntajeMaximo: previa.puntajeMaximo, detalle: previa.detalle };
+        document.getElementById('avisoYaCompletadaA212').classList.remove('hidden');
+        return;
+      }
+    }catch(err){ /* si falla la verificación, se permite continuar */ }
+    document.getElementById('avisoYaCompletadaA212').classList.add('hidden');
+    document.getElementById('vistaInstrumentoA212').classList.remove('hidden');
+    document.getElementById('vistaEjercicioA212').classList.add('hidden');
+    document.getElementById('vistaResultadoA212').classList.add('hidden');
+    document.getElementById('tiempoEstimadoAvisoA212').innerHTML =
+      `<i class="fa-solid fa-hourglass-half"></i> Tendrán aproximadamente <b>${tiempoEstimadoA212} minutos</b> para completar esta actividad una vez que la inicien.`;
+    cargarRecursosActividad('A.2.12', 'recursosEstudianteA212');
+    renderRubricaDescriptiva('instrumentoPrevioA212', CRITERIOS_BASE_A212.map(c => ({ nombre:c.nombre, niveles:c.niveles, nivel:null })), puntajeMaxA212, null);
+  }
+  document.getElementById('btnBackFromActividadA212').addEventListener('click', () => {
+    clearInterval(timerIntervalA212);
+    document.getElementById('panelActividadA212').classList.add('hidden');
+    document.getElementById('panelMisActividades').classList.remove('hidden');
+  });
+  document.getElementById('btnComenzarA212').addEventListener('click', () => {
+    reiniciarEstadoA212_();
+    document.getElementById('vistaInstrumentoA212').classList.add('hidden');
+    document.getElementById('vistaEjercicioA212').classList.remove('hidden');
+    document.getElementById('seccionFinalA212').classList.add('hidden');
+    pintarPasoA212_();
+    inicioTiempoA212 = Date.now();
+    clearInterval(timerIntervalA212);
+    timerIntervalA212 = setInterval(() => {
+      const seg = Math.floor((Date.now() - inicioTiempoA212) / 1000);
+      const mm = String(Math.floor(seg/60)).padStart(2,'0'), ss = String(seg%60).padStart(2,'0');
+      document.getElementById('timerA212').innerHTML = `<i class="fa-solid fa-stopwatch"></i> ${mm}:${ss} <span style="opacity:.7; font-weight:400;">(tienen ${tiempoEstimadoA212} min aprox.)</span>`;
+    }, 1000);
+  });
+
+  // ---------- Estructura ----------
+  const ETAPAS_A212 = ['Observar', 'Diferencias', 'Impacto', 'Conclusión'];
+  function irAPasoA212_(n){ if(n < 0 || n > limiteA212_()) return; pasoA212 = n; pintarPasoA212_(); }
+  function stepperA212_(){
+    const limite = limiteA212_(), hecho = [obsOkA212, difOkA212, impOkA212, concOkA212];
+    return `<div class="stepper-a25" id="stepperA212">${ETAPAS_A212.map((e, i) => `
+      <button type="button" class="paso-a25 ${i === pasoA212 ? 'activo' : ''} ${hecho[i] ? 'hecho' : ''} ${i > limite ? 'bloqueado' : ''}" data-paso="${i}" ${i > limite ? 'disabled' : ''}>
+        <span class="num">${hecho[i] && i !== pasoA212 ? '<i class="fa-solid fa-check"></i>' : i + 1}</span><span class="txt">${e}</span></button>`).join('')}</div>`;
+  }
+  function conectarStepperA212_(){ document.querySelectorAll('#stepperA212 .paso-a25').forEach(b => b.addEventListener('click', () => irAPasoA212_(Number(b.dataset.paso)))); }
+  function refrescarStepperA212_(){
+    const st = document.getElementById('stepperA212'); if(!st) return;
+    const tmp = document.createElement('div'); tmp.innerHTML = stepperA212_(); st.replaceWith(tmp.firstElementChild); conectarStepperA212_();
+  }
+  function pintarPasoA212_(){
+    document.getElementById('disenadorReporteA212').innerHTML = stepperA212_() + '<div id="cuerpoPasoA212"></div>';
+    document.getElementById('seccionFinalA212').classList.add('hidden');
+    conectarStepperA212_();
+    if(pasoA212 === 0) pintarObservarA212_();
+    else if(pasoA212 === 1) pintarDifsA212_();
+    else if(pasoA212 === 2) pintarImpactoA212_();
+    else pintarConclusionA212_();
+  }
+  const cajaErrA212_ = (m) => `<div class="advertencia-sitio-falso" style="max-width:100%; margin:8px 0;"><i class="fa-solid fa-triangle-exclamation"></i><div>${m}</div></div>`;
+  const cajaOkA212_ = (m) => `<div class="exito-a25"><i class="fa-solid fa-circle-check"></i><div>${m}</div></div>`;
+
+  // ---------- Las dos versiones ----------
+  function versionesHtmlA212_(){
+    const filasA = VENTAS_A212.map(v => `<tr><td>${v.cod}</td><td>${escA29_(v.prod)}</td><td>${v.fecha}</td><td>${v.cant}</td><td>${v.precio}</td><td>${v.cant * v.precio}</td></tr>`).join('');
+    const filasB = VENTAS_A212.map(v => `<tr><td>${v.cod}</td><td>${escA29_(v.prod)}</td><td>${fechaA212_(v.fecha)}</td><td class="der">${v.cant}</td><td class="der">${monA212_(v.precio)}</td><td class="der">${monA212_(v.cant * v.precio)}</td></tr>`).join('');
+    const cab = ['Código', 'Producto', 'Fecha', 'Cant', 'Precio', 'Total'];
+    return `<div class="versiones-a212">
+      <div class="version-a212"><div class="etq-version-a212">VERSIÓN A</div>
+        <div class="scroll-a210"><div class="hoja-a212 sin-fmt-a212">
+          <div>Farmacia Salud Total</div><div>Ventas de la semana del 23 al 27 de noviembre</div>
+          <table><thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${filasA}</tbody></table>
+          <div class="tot-a212"><span>Total de ventas:</span><span>${TOTAL_A212}</span></div>
+        </div></div></div>
+      <div class="version-a212"><div class="etq-version-a212">VERSIÓN B</div>
+        <div class="scroll-a210"><div class="hoja-a212 con-fmt-a212">
+          <div class="tit-a212">Farmacia Salud Total</div><div class="sub-a212">Ventas de la semana del 23 al 27 de noviembre</div>
+          <table><thead><tr>${cab.map((c, i) => `<th class="${i >= 3 ? 'der' : ''}">${c}</th>`).join('')}</tr></thead><tbody>${filasB}</tbody></table>
+          <div class="tot-a212"><span>Total de ventas:</span><span>${monA212_(TOTAL_A212)}</span></div>
+        </div></div></div>
+    </div>`;
+  }
+
+  // ---------- Paso 1: observar ----------
+  function pintarObservarA212_(){
+    document.getElementById('cuerpoPasoA212').innerHTML = `
+      <div class="caso-a110-card" style="max-width:100%; margin:0 0 12px;">
+        <div class="caja-diseno-titulo"><i class="fa-solid fa-prescription-bottle-medical"></i> Caso: Farmacia Salud Total</div>
+        <p style="margin:6px 0 0; line-height:1.55;">La gerencia entregó dos versiones del reporte "Ventas de la semana". Trabajen juntos: una persona lee la versión A y la otra la versión B, fila por fila. Recuerden que <b>los datos son los mismos</b> en las dos.</p>
+      </div>
+      ${versionesHtmlA212_()}
+      <div class="caja-diseno-a21" style="margin-top:14px;">
+        <label class="etiqueta-a25">Tu pareja de trabajo</label>
+        <input type="text" id="inputParejaA212" class="input-generico" placeholder="Nombre de tu compañero/a (o 'Sin pareja')" maxlength="60" value="${escA29_(parejaA212)}" ${obsOkA212 ? 'disabled' : ''}>
+      </div>
+      <div id="feedbackA212"></div>
+      <div class="nav-pasos" style="margin-top:14px;">
+        ${obsOkA212 ? '' : '<button type="button" class="btn btn-primary" id="btnConfirmarA212" style="width:auto; padding:11px 22px;"><i class="fa-solid fa-check"></i> Ya las observamos</button>'}
+        <button type="button" class="btn-nav-paso btn-nav-paso-primario ${obsOkA212 ? '' : 'hidden'}" id="btnSigA212">Ir a las diferencias <i class="fa-solid fa-arrow-right"></i></button>
+      </div>`;
+    document.getElementById('inputParejaA212').addEventListener('input', (e) => { parejaA212 = e.target.value; });
+    const b = document.getElementById('btnConfirmarA212');
+    if(b) b.addEventListener('click', () => {
+      if((parejaA212 || '').trim().length < 3){
+        document.getElementById('feedbackA212').innerHTML = cajaErrA212_('Escribe el nombre de tu <b>pareja de trabajo</b>. Si hoy trabajas solo/a, escribe "Sin pareja".');
+        return;
+      }
+      obsOkA212 = true; pintarObservarA212_(); refrescarStepperA212_();
+    });
+    document.getElementById('btnSigA212').addEventListener('click', () => irAPasoA212_(1));
+  }
+
+  // ---------- Paso 2: diferencias ----------
+  function pintarDifsA212_(){
+    document.getElementById('cuerpoPasoA212').innerHTML = `
+      <div class="nav-pasos" style="margin:0 0 12px;"><button type="button" class="btn-nav-paso" id="btnAntA212"><i class="fa-solid fa-arrow-left"></i> Volver a observar</button></div>
+      ${versionesHtmlA212_()}
+      <div class="empty-note" style="margin-top:14px;"><i class="fa-solid fa-magnifying-glass"></i> Marquen <b>solo</b> las afirmaciones que de verdad se cumplen al comparar la versión A con la B.</div>
+      <div class="caso-a110-card" style="max-width:100%; margin-bottom:12px;">
+        ${ordenDifsA212.map(id => { const d = DIFS_A212.find(x => x.id === id); return `<label class="check-pareja-a25" style="margin:6px 0;"><input type="checkbox" class="chk-dif-a212" data-id="${id}" ${difSelA212[id] ? 'checked' : ''} ${difOkA212 ? 'disabled' : ''}> ${d.texto}</label>`; }).join('')}
+      </div>
+      <div id="feedbackA212"></div>
+      <div class="nav-pasos" style="margin-top:14px;">
+        ${difOkA212 ? '' : '<button type="button" class="btn btn-primary" id="btnConfirmarA212" style="width:auto; padding:11px 22px;"><i class="fa-solid fa-check"></i> Confirmar diferencias</button>'}
+        <button type="button" class="btn-nav-paso btn-nav-paso-primario ${difOkA212 ? '' : 'hidden'}" id="btnSigA212">Ir al impacto <i class="fa-solid fa-arrow-right"></i></button>
+      </div>`;
+    document.getElementById('btnAntA212').addEventListener('click', () => irAPasoA212_(0));
+    document.querySelectorAll('.chk-dif-a212').forEach(c => c.addEventListener('change', () => { difSelA212[c.dataset.id] = c.checked; }));
+    const b = document.getElementById('btnConfirmarA212'); if(b) b.addEventListener('click', confirmarDifsA212_);
+    document.getElementById('btnSigA212').addEventListener('click', () => irAPasoA212_(2));
+  }
+  function confirmarDifsA212_(){
+    const fb = document.getElementById('feedbackA212');
+    const faltan = DIFS_A212.filter(d => d.real && !difSelA212[d.id]).length;
+    const sobran = DIFS_A212.filter(d => !d.real && difSelA212[d.id]).length;
+    if(faltan){ if(!okA212._hecho_difReales) fallosA212.difReales++; } else okA212._hecho_difReales = true;
+    if(sobran){ if(!okA212._hecho_difFalsas) fallosA212.difFalsas++; } else okA212._hecho_difFalsas = true;
+    if(faltan || sobran){
+      let m = '';
+      if(sobran) m += `Marcaron <b>${sobran}</b> afirmación(es) de más: pregúntense si cambió el dato o solo cambió cómo se ve.<br>`;
+      if(faltan) m += `Les falta(n) <b>${faltan}</b> diferencia(s) por marcar: vuelvan a mirar las dos versiones, fila por fila.`;
+      fb.innerHTML = cajaErrA212_(m);
+      return;
+    }
+    difOkA212 = true;
+    fb.innerHTML = cajaOkA212_('<b>¡Diferencias correctas!</b> Los datos son los mismos: lo que cambió es la forma de mostrarlos. Ahora vean para qué sirve cada cambio.');
+    document.querySelectorAll('.chk-dif-a212').forEach(c => { c.disabled = true; });
+    const bc = document.getElementById('btnConfirmarA212'); if(bc) bc.remove();
+    document.getElementById('btnSigA212').classList.remove('hidden');
+    refrescarStepperA212_();
+  }
+
+  // ---------- Paso 3: impacto ----------
+  function pintarImpactoA212_(){
+    document.getElementById('cuerpoPasoA212').innerHTML = `
+      <div class="nav-pasos" style="margin:0 0 12px;"><button type="button" class="btn-nav-paso" id="btnAntA212"><i class="fa-solid fa-arrow-left"></i> Volver a las diferencias</button></div>
+      ${versionesHtmlA212_()}
+      <div class="empty-note" style="margin-top:14px;"><i class="fa-solid fa-lightbulb"></i> Para cada elemento de formato, elijan qué le facilita al lector. Pregúntense: si lo quitáramos, ¿qué se volvería más difícil de leer, de comparar o de entender? Cada impacto corresponde a <b>un solo</b> elemento.</div>
+      <div class="caja-diseno-a21">
+        <div class="caja-diseno-titulo"><i class="fa-solid fa-sliders"></i> Elemento de formato → impacto en el lector</div>
+        ${ELEMS_A212.map(e => `<div class="afirmacion-a24" style="align-items:flex-start;"><span><b>${e.nombre}</b></span>
+          <select class="input-generico sel-imp-a212" data-id="${e.id}" style="max-width:100%;" ${impOkA212 ? 'disabled' : ''}><option value="">Elige el impacto...</option>
+          ${opcionesImpA212.map(o => `<option value="${escA29_(o)}" ${impSelA212[e.id] === o ? 'selected' : ''}>${escA29_(o)}</option>`).join('')}</select></div>`).join('')}
+      </div>
+      <div id="feedbackA212"></div>
+      <div class="nav-pasos" style="margin-top:14px;">
+        ${impOkA212 ? '' : '<button type="button" class="btn btn-primary" id="btnConfirmarA212" style="width:auto; padding:11px 22px;"><i class="fa-solid fa-check"></i> Confirmar impactos</button>'}
+        <button type="button" class="btn-nav-paso btn-nav-paso-primario ${impOkA212 ? '' : 'hidden'}" id="btnSigA212">Ir a la conclusión <i class="fa-solid fa-arrow-right"></i></button>
+      </div>`;
+    document.getElementById('btnAntA212').addEventListener('click', () => irAPasoA212_(1));
+    document.querySelectorAll('.sel-imp-a212').forEach(s => s.addEventListener('change', () => { impSelA212[s.dataset.id] = s.value; }));
+    const b = document.getElementById('btnConfirmarA212'); if(b) b.addEventListener('click', confirmarImpactoA212_);
+    document.getElementById('btnSigA212').addEventListener('click', () => irAPasoA212_(3));
+  }
+  function confirmarImpactoA212_(){
+    const fb = document.getElementById('feedbackA212');
+    if(ELEMS_A212.some(e => !impSelA212[e.id])){ fb.innerHTML = cajaErrA212_('Elijan el impacto de los 6 elementos antes de confirmar.'); return; }
+    const malos = ELEMS_A212.filter(e => impSelA212[e.id] !== e.impacto);
+    const catsMalas = new Set(malos.map(e => e.grupo));
+    ['iPres', 'iCifras', 'iFechaAncho'].forEach(k => {
+      if(catsMalas.has(k)){ if(!okA212['_hecho_' + k]) fallosA212[k]++; }
+      else okA212['_hecho_' + k] = true;
+    });
+    if(malos.length){
+      fb.innerHTML = cajaErrA212_(malos.map(e => `El impacto elegido para <b>${e.nombre}</b> no corresponde a ese elemento.`).join('<br>') + '<br>Pregúntense: si quitáramos ese elemento, ¿qué se volvería más difícil?');
+      return;
+    }
+    impOkA212 = true;
+    fb.innerHTML = cajaOkA212_('<b>¡Impactos correctos!</b> Ahora expliquen con sus palabras qué logra el formato.');
+    document.querySelectorAll('.sel-imp-a212').forEach(s => { s.disabled = true; });
+    const bc = document.getElementById('btnConfirmarA212'); if(bc) bc.remove();
+    document.getElementById('btnSigA212').classList.remove('hidden');
+    refrescarStepperA212_();
+  }
+
+  // ---------- Paso 4: conclusión ----------
+  function pintarConclusionA212_(){
+    const r = concA212;
+    document.getElementById('cuerpoPasoA212').innerHTML = `
+      <div class="nav-pasos" style="margin:0 0 14px;"><button type="button" class="btn-nav-paso" id="btnAntA212"><i class="fa-solid fa-arrow-left"></i> Volver al impacto</button></div>
+      <div class="section-heading" style="font-size:18px;">Conclusión de la pareja</div>
+      ${concOkA212 ? '<div class="empty-note"><i class="fa-solid fa-circle-check"></i> ¡Listo! Ya pueden finalizar la actividad.</div>' : ''}
+      <div class="caso-a110-card" style="max-width:100%; margin-bottom:16px;">
+        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:6px;">Aunque los datos son los mismos, ¿qué diferencia hace el formato en la <u>legibilidad</u> y en la <u>presentación profesional</u> del reporte? Usen ejemplos de lo que vieron en las versiones A y B.</label>
+        <textarea class="input-generico celda-respuesta-a15" id="txtConclusionA212" rows="5" placeholder="Escriban juntos su conclusión con sus propias palabras..." ${concOkA212 ? 'disabled' : ''}>${escA29_(r.texto)}</textarea>
+        <div id="feedbackConclusionA212"></div>
+      </div>
+      <label class="check-pareja-a25"><input type="checkbox" id="chkOralA212" ${r.oral ? 'checked' : ''} ${concOkA212 ? 'disabled' : ''}> Explicamos en voz alta, cada uno una idea (legibilidad y presentación profesional), y comentamos nuestra conclusión con otra pareja o con la maestra.</label>
+      <div id="feedbackGeneralA212"></div>
+      ${concOkA212 ? '' : '<button type="button" class="btn btn-primary" id="btnConfirmarConcA212" style="width:auto; padding:12px 28px; margin-top:12px;"><i class="fa-solid fa-check"></i> Confirmar</button>'}`;
+    document.getElementById('btnAntA212').addEventListener('click', () => irAPasoA212_(2));
+    document.getElementById('txtConclusionA212').addEventListener('input', (e) => { r.texto = e.target.value; });
+    document.getElementById('chkOralA212').addEventListener('change', (e) => { r.oral = e.target.checked; });
+    const btn = document.getElementById('btnConfirmarConcA212'); if(btn) btn.addEventListener('click', verificarConclusionA212_);
+    document.getElementById('seccionFinalA212').classList.toggle('hidden', !concOkA212);
+  }
+  function verificarConclusionA212_(){
+    const r = concA212, fb = document.getElementById('feedbackConclusionA212');
+    const texto = normalizarTextoA15_(r.texto || '');
+    const hay = (arr) => arr.some(k => texto.includes(k));
+    const leg = hay(['legib', 'leer', 'lectura', 'leen', 'se lee', 'rapido', 'facil', 'encontr', 'compar', 'entend', 'confus', 'claro', 'claridad']);
+    const prof = hay(['profesional', 'imagen', 'cuidad', 'serio', 'cliente', 'gerente', 'prolij', 'ordenad', 'present']);
+    const palabras = contarPalabrasRealesA15_(r.texto || '');
+    if(palabras < 25 || !leg || !prof){
+      if(!okA212._hecho_leg && !leg) fallosA212.leg++;
+      if(!okA212._hecho_prof && !prof) fallosA212.prof++;
+      if(leg) okA212._hecho_leg = true;
+      if(prof) okA212._hecho_prof = true;
+      if(palabras < 25 && leg && prof){ if(!okA212._hechoCorta){ okA212._hechoCorta = true; fallosA212.leg++; } }
+      let m = 'Su conclusión necesita más detalle: usen al menos 25 palabras';
+      if(!leg) m += ' y expliquen cómo el formato ayuda a <b>leer, encontrar o comparar</b> los datos';
+      if(!prof) m += ' y expliquen por qué el reporte formateado se ve más <b>profesional</b>';
+      fb.innerHTML = cajaErrA212_(m + '.');
+      return;
+    }
+    okA212._hecho_leg = true; okA212._hecho_prof = true;
+    fb.innerHTML = '';
+    if(!r.oral){
+      document.getElementById('feedbackGeneralA212').innerHTML = cajaErrA212_('Marquen la casilla: antes de finalizar, expliquen en voz alta su conclusión.');
+      return;
+    }
+    concOkA212 = true;
+    pintarConclusionA212_();
+    refrescarStepperA212_();
+  }
+
+  // ---------- Finalizar ----------
+  document.getElementById('btnFinalizarA212').addEventListener('click', async () => {
+    clearInterval(timerIntervalA212);
+    const minutos = (Date.now() - inicioTiempoA212) / 60000;
+    const nivel = (f) => f <= 0 ? 'excelente' : (f === 1 ? 'bueno' : (f === 2 ? 'proceso' : 'insuficiente'));
+    const C = CRITERIOS_BASE_A212;
+    const crit = (i, n) => ({ nombre:C[i].nombre, niveles:C[i].niveles, nivel:n });
+    const criterios = [
+      crit(0, 'excelente'), crit(1, nivel(fallosA212.difReales)), crit(2, nivel(fallosA212.difFalsas)),
+      crit(3, nivel(fallosA212.iPres)), crit(4, nivel(fallosA212.iCifras)), crit(5, nivel(fallosA212.iFechaAncho)),
+      crit(6, nivel(fallosA212.leg)), crit(7, nivel(fallosA212.prof)),
+      crit(8, minutos <= tiempoEstimadoA212 ? 'excelente' : (minutos <= tiempoEstimadoA212 * 1.5 ? 'bueno' : (minutos <= tiempoEstimadoA212 * 2 ? 'proceso' : 'insuficiente'))),
+      crit(9, 'excelente')
+    ];
+    const peso = puntajeMaxA212 / criterios.length, pn = { excelente:1, bueno:0.75, proceso:0.4, insuficiente:0 };
+    let nota = 0; criterios.forEach(c => { nota += peso * pn[c.nivel]; });
+    nota = Math.round(nota * 100) / 100;
+
+    document.getElementById('vistaEjercicioA212').classList.add('hidden');
+    document.getElementById('vistaResultadoA212').classList.remove('hidden');
+    document.getElementById('avisoYaCompletadaA212').classList.add('hidden');
+    renderRubricaDescriptiva('rubricaResultadoA212', criterios, puntajeMaxA212, nota);
+    ultimoResultadoA212 = { criterios, nota, puntajeMaximo: puntajeMaxA212 };
+    const prop = puntajeMaxA212 > 0 ? nota / puntajeMaxA212 : 0;
+    mostrarLogro(prop >= 0.8 ? '¡Excelente trabajo! Actividad completada' : 'Actividad completada', prop >= 0.8 ? 'fa-trophy' : 'fa-circle-check');
+    if(prop >= 0.8) dispararConfeti();
+
+    const it = (pregunta, tuRespuesta, correcta) => ({ pregunta, tuRespuesta, correcta });
+    const detalle = [
+      { titulo:'Observación en pareja', items:[ it('Pareja de trabajo', parejaA212, true) ] },
+      { titulo:'Diferencias entre la versión A y la B', items: DIFS_A212.map(d => it(d.texto, d.real ? 'Es una diferencia real' : 'No es una diferencia', d.real ? fallosA212.difReales === 0 : fallosA212.difFalsas === 0)) },
+      { titulo:'Impacto de cada elemento de formato', items: ELEMS_A212.map(e => it(e.nombre, e.impacto, fallosA212[e.grupo] === 0)) },
+      { titulo:'Conclusión de la pareja', items:[ it('Impacto del formato en la legibilidad y la presentación profesional', concA212.texto || 'Sin responder', fallosA212.leg === 0 && fallosA212.prof === 0) ] }
+    ];
+    ultimoResultadoA212.detalle = detalle;
+    renderDesgloseColoreado('resultadoDesgloseA212', detalle);
+    try{
+      await apiPost({ action:'guardarCalificacion', usuario: currentUser.usuario, codigo:'A.2.12', ra:'RA2', ec: EC_A212, nota, puntajeMaximo: puntajeMaxA212, criterios, detalle });
+    }catch(err){ console.error('No se pudo guardar la calificación', err); }
+  });
+  document.getElementById('btnDescargarPdfA212').addEventListener('click', () => {
+    if(!ultimoResultadoA212) return;
+    generarPdfResultado('A.2.12', ultimoResultadoA212.criterios, ultimoResultadoA212.nota, ultimoResultadoA212.puntajeMaximo, EC_A212, 'RA2', ultimoResultadoA212.detalle);
+  });
+  document.getElementById('btnVolverMisActA212').addEventListener('click', () => {
+    document.getElementById('panelActividadA212').classList.add('hidden');
+    document.getElementById('panelMisActividades').classList.remove('hidden');
+    cargarMisActividades();
+  });
+
+  registrarActividadInteractiva('A.2.12', abrirActividadA212);
