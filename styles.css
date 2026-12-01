@@ -1854,3 +1854,21 @@ body.light .tabla-manual-a29 th{background:#eef2fb;}
 .tabla-fmt-a211 th{background:#dbe7f7;padding:6px 8px;text-align:left;border-bottom:2px solid #12294a;white-space:nowrap;}
 .tabla-fmt-a211 td{padding:5px 8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
 .raw-a211{font-family:Consolas,monospace;font-size:12.5px;padding:3px 7px;border-radius:5px;background:rgba(127,127,127,.18);}
+
+/* ===== A.2.12 — Comparar reporte sin formato y formateado ===== */
+.versiones-a212{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.version-a212{min-width:0;}
+.etq-version-a212{font-size:12px;font-weight:800;letter-spacing:.08em;margin:0 0 4px;opacity:.8;}
+.hoja-a212{background:#fff;color:#111;border:1px solid #9fb0cc;padding:10px 12px;min-width:430px;font-size:11.5px;}
+.hoja-a212 table{width:100%;border-collapse:collapse;margin:6px 0;}
+.hoja-a212 th,.hoja-a212 td{white-space:nowrap;}
+.sin-fmt-a212{font-family:Arial,Helvetica,sans-serif;font-size:11px;}
+.sin-fmt-a212 th,.sin-fmt-a212 td{text-align:left;padding:2px 10px 2px 0;font-weight:400;}
+.sin-fmt-a212 .tot-a212{display:flex;justify-content:space-between;margin-top:6px;}
+.con-fmt-a212 .tit-a212{font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#1F3A5F;}
+.con-fmt-a212 .sub-a212{font-family:Georgia,'Times New Roman',serif;font-size:11px;color:#444;margin-bottom:4px;}
+.con-fmt-a212 th{background:#dbe7f7;padding:4px 6px;text-align:left;font-weight:700;color:#333;}
+.con-fmt-a212 td{padding:3px 6px;border-bottom:1px solid #e2e8f0;}
+.con-fmt-a212 .der{text-align:right;}
+.con-fmt-a212 .tot-a212{display:flex;justify-content:space-between;margin-top:6px;font-family:Georgia,serif;font-weight:700;color:#1F3A5F;font-size:13px;}
+@media (max-width:760px){.versiones-a212{grid-template-columns:1fr;}}
